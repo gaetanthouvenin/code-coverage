@@ -60,6 +60,7 @@ internal static class CcIconPaths
       [CcIconName.Lines] = """<path d="M4 6h16M4 10h10M4 14h16M4 18h7"/>""",
       [CcIconName.Sort] = """<path d="m3 9 4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5"/>""",
       [CcIconName.Sun] = """<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>""",
+      [CcIconName.Plug] = """<path d="M9 3v4M15 3v4"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>""",
     }.ToFrozenDictionary();
 
   #endregion

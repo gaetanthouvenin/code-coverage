@@ -656,4 +656,80 @@
   <data name="Report_SortPathDesc" xml:space="preserve"><value>Chemin, de Z à A</value></data>
   <data name="Report_NoMatchTitle" xml:space="preserve"><value>Aucun fichier ne correspond</value></data>
   <data name="Report_NoMatchText" xml:space="preserve"><value>Modifiez la recherche ou le filtre.</value></data>
+  <data name="Tab_OrgConnection" xml:space="preserve"><value>Connexion</value></data>
+  <data name="Action_Rotate" xml:space="preserve"><value>Renouveler</value></data>
+  <data name="Column_Scope" xml:space="preserve"><value>Portée</value></data>
+  <data name="Column_Hook" xml:space="preserve"><value>Hook</value></data>
+  <data name="Column_Detail" xml:space="preserve"><value>Détail</value></data>
+  <data name="ForgeConnectionStatus_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ForgeConnectionStatus_Expiring" xml:space="preserve"><value>Expire bientôt</value></data>
+  <data name="ForgeConnectionStatus_Failing" xml:space="preserve"><value>En échec</value></data>
+  <data name="ForgeConnectionStatus_Suspended" xml:space="preserve"><value>Suspendue</value></data>
+  <data name="ForgeConnectionStatusHelp_Active" xml:space="preserve"><value>La dernière vérification a réussi, et l’échéance, quand la forge en donne une, n’est pas proche.</value></data>
+  <data name="ForgeConnectionStatusHelp_Expiring" xml:space="preserve"><value>La vérification réussit, mais l’identifiant d’accès expire bientôt.</value></data>
+  <data name="ForgeConnectionStatusHelp_Failing" xml:space="preserve"><value>La forge refuse l’identifiant d’accès, celui-ci atteint un autre compte, ou la forge est injoignable. Jamais suspendue automatiquement : la prochaine vérification réussie la rend Active.</value></data>
+  <data name="ForgeConnectionStatusHelp_Suspended" xml:space="preserve"><value>Plus rien ne passe par la connexion : ni vérification, ni synchronisation, ni livraison de webhook.</value></data>
+  <data name="ForgeConnectionKind_AzureDevOpsEntraApplication" xml:space="preserve"><value>Application Entra de l’instance</value></data>
+  <data name="ForgeHookState_Active" xml:space="preserve"><value>Actif</value></data>
+  <data name="ForgeHookState_Disabled" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="ForgeHookState_Missing" xml:space="preserve"><value>Manquant</value></data>
+  <data name="ForgeHookState_Forbidden" xml:space="preserve"><value>Interdit</value></data>
+  <data name="ForgeHookStateHelp_Active" xml:space="preserve"><value>Le hook existe et livre sur la route de la connexion.</value></data>
+  <data name="ForgeHookStateHelp_Disabled" xml:space="preserve"><value>Le hook existe, mais la forge l’a désactivé, en général après des livraisons en échec.</value></data>
+  <data name="ForgeHookStateHelp_Missing" xml:space="preserve"><value>Pas encore de hook : la prochaine vérification des hooks le crée.</value></data>
+  <data name="ForgeHookStateHelp_Forbidden" xml:space="preserve"><value>La forge l’a refusé : accordez à l’identifiant d’accès de la connexion le droit de voir et de modifier les hooks de cette portée. La synchronisation n’échoue pas.</value></data>
+  <data name="ForgeHookScopeKind_Connection" xml:space="preserve"><value>Compte</value></data>
+  <data name="ForgeHookScopeKind_Project" xml:space="preserve"><value>Projet</value></data>
+  <data name="ForgeHookScopeKind_Repository" xml:space="preserve"><value>Dépôt</value></data>
+  <data name="OrganizationConnection_Title" xml:space="preserve"><value>Connexion de l’organisation</value></data>
+  <data name="OrganizationConnection_Subtitle" xml:space="preserve"><value>Le compte de cette organisation sur sa forge, ses secrets et ses hooks. Aucune valeur de secret n’est jamais affichée.</value></data>
+  <data name="OrganizationConnection_Denied" xml:space="preserve"><value>Seuls les administrateurs de cette organisation peuvent voir sa connexion.</value></data>
+  <data name="OrganizationConnection_Sync" xml:space="preserve"><value>Synchroniser avec {0}</value></data>
+  <data name="OrganizationConnection_ExpiringTitle" xml:space="preserve"><value>L’identifiant d’accès expire bientôt</value></data>
+  <data name="OrganizationConnection_ExpiringText" xml:space="preserve"><value>Échéance le {0} : {1}. Renouvelez l’identifiant d’accès avant cette date : dès que la forge accepte le nouveau, la connexion redevient Active. Passé l’échéance, la vérification échoue et la connexion passe « En échec ».</value></data>
+  <data name="OrganizationConnection_DaysLeft" xml:space="preserve"><value>{0} jours restants</value></data>
+  <data name="OrganizationConnection_FailingTitle" xml:space="preserve"><value>La dernière vérification a échoué</value></data>
+  <data name="OrganizationConnection_FailingText" xml:space="preserve"><value>La forge refuse l’identifiant d’accès de l’instance, celui-ci atteint un autre compte, ou la forge est injoignable. La prochaine vérification quotidienne rend la connexion Active dès que l’accès revient.</value></data>
+  <data name="OrganizationConnection_RecordedCheck" xml:space="preserve"><value>Message enregistré (tel que rendu par la vérification) :</value></data>
+  <data name="OrganizationConnection_SuspendedTitle" xml:space="preserve"><value>Connexion suspendue</value></data>
+  <data name="OrganizationConnection_SuspendedText" xml:space="preserve"><value>Suspendue le {0}. Plus aucune vérification, synchronisation ni livraison de hook ne passe par elle. Les états ci-dessous sont les derniers connus.</value></data>
+  <data name="OrganizationConnection_Status" xml:space="preserve"><value>État</value></data>
+  <data name="OrganizationConnection_LastCheck" xml:space="preserve"><value>Dernière vérification</value></data>
+  <data name="OrganizationConnection_LastCheckFoot" xml:space="preserve"><value>Quotidienne, par l’instance</value></data>
+  <data name="OrganizationConnection_Expiry" xml:space="preserve"><value>Échéance</value></data>
+  <data name="OrganizationConnection_NoExpiry" xml:space="preserve"><value>Aucune échéance donnée par la forge</value></data>
+  <data name="OrganizationConnection_ActiveHooks" xml:space="preserve"><value>Hooks actifs</value></data>
+  <data name="OrganizationConnection_EveryScopeDelivers" xml:space="preserve"><value>Toutes les portées livrent</value></data>
+  <data name="OrganizationConnection_HooksToLookAt" xml:space="preserve"><value>à examiner</value></data>
+  <data name="OrganizationConnection_Details" xml:space="preserve"><value>Connexion</value></data>
+  <data name="OrganizationConnection_DetailsSub" xml:space="preserve"><value>Lue sur la forge à l’admission et à chaque vérification.</value></data>
+  <data name="OrganizationConnection_ForgeAccount" xml:space="preserve"><value>Organisation sur la forge</value></data>
+  <data name="OrganizationConnection_AccountId" xml:space="preserve"><value>Identifiant du compte</value></data>
+  <data name="OrganizationConnection_Tenant" xml:space="preserve"><value>Tenant Microsoft Entra</value></data>
+  <data name="OrganizationConnection_Credential" xml:space="preserve"><value>Identifiant d’accès</value></data>
+  <data name="OrganizationConnection_ServiceAccount" xml:space="preserve"><value>Principal de service</value></data>
+  <data name="OrganizationConnection_ConnectedOn" xml:space="preserve"><value>Connectée le</value></data>
+  <data name="OrganizationConnection_ConnectionId" xml:space="preserve"><value>Identifiant de connexion</value></data>
+  <data name="OrganizationConnection_ReceiveAddress" xml:space="preserve"><value>Adresse de réception</value></data>
+  <data name="OrganizationConnection_ReceiveHelp" xml:space="preserve"><value>Les hooks y livrent. L’instance les crée : rien à saisir sur la forge. L’adresse n’est pas un secret ; le secret de webhook, si.</value></data>
+  <data name="OrganizationConnection_States" xml:space="preserve"><value>États de la connexion</value></data>
+  <data name="OrganizationConnection_StatesSub" xml:space="preserve"><value>Ce que veut dire chaque état et son apparence.</value></data>
+  <data name="OrganizationConnection_Current" xml:space="preserve"><value>Actuel</value></data>
+  <data name="OrganizationConnection_Secrets" xml:space="preserve"><value>Secrets</value></data>
+  <data name="OrganizationConnection_SecretsSub" xml:space="preserve"><value>Chiffrés en base, jamais affichés, jamais écrits dans un journal ni dans l’audit.</value></data>
+  <data name="OrganizationConnection_CredentialManaged" xml:space="preserve"><value>L’application de l’instance : son secret ou son certificat est un paramètre de l’instance, renouvelé par l’administrateur de l’instance. Rien à remplacer ici.</value></data>
+  <data name="OrganizationConnection_ManagedByInstance" xml:space="preserve"><value>Géré par l’instance</value></data>
+  <data name="OrganizationConnection_WebhookSecret" xml:space="preserve"><value>Secret de webhook</value></data>
+  <data name="OrganizationConnection_WebhookSecretText" xml:space="preserve"><value>Tiré par l’instance et envoyé par chaque hook. Après une rotation, le précédent reste accepté jusqu’à la rotation suivante : aucune livraison n’est perdue.</value></data>
+  <data name="OrganizationConnection_PreviousAccepted" xml:space="preserve"><value>Précédent accepté</value></data>
+  <data name="OrganizationConnection_NoRotation" xml:space="preserve"><value>Aucune rotation</value></data>
+  <data name="OrganizationConnection_RotateTitle" xml:space="preserve"><value>Renouveler le secret de webhook ?</value></data>
+  <data name="OrganizationConnection_RotateText" xml:space="preserve"><value>L’instance tire un nouveau secret, que personne ne saisit ni ne voit. Le secret actuel devient le précédent et reste accepté : aucune livraison n’est perdue pendant que les hooks reçoivent le nouveau à leur prochaine mise à jour (vérification quotidienne des hooks).</value></data>
+  <data name="OrganizationConnection_RotateWarning" xml:space="preserve"><value>Une deuxième rotation avant cette mise à jour remplace le secret précédent : les livraisons qui portent encore le plus ancien seraient refusées.</value></data>
+  <data name="OrganizationConnection_Rotated" xml:space="preserve"><value>Secret de webhook renouvelé</value></data>
+  <data name="OrganizationConnection_Hooks" xml:space="preserve"><value>Hooks</value></data>
+  <data name="OrganizationConnection_HooksSub" xml:space="preserve"><value>Un hook par portée, vérifié chaque jour. Un hook interdit ou manquant ne fait jamais échouer la synchronisation.</value></data>
+  <data name="OrganizationConnection_NoHookTitle" xml:space="preserve"><value>Aucun hook pour l’instant</value></data>
+  <data name="OrganizationConnection_NoHookText" xml:space="preserve"><value>Le hook d’un dépôt est créé dès qu’il est suivi ; la vérification quotidienne des hooks crée les autres.</value></data>
+  <data name="OrganizationConnection_RecordedMessage" xml:space="preserve"><value>Message enregistré :</value></data>
 </root>

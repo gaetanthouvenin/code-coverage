@@ -656,4 +656,80 @@
   <data name="Report_SortPathDesc" xml:space="preserve"><value>Percorso, dalla Z alla A</value></data>
   <data name="Report_NoMatchTitle" xml:space="preserve"><value>Nessun file corrisponde</value></data>
   <data name="Report_NoMatchText" xml:space="preserve"><value>Modifica la ricerca o il filtro.</value></data>
+  <data name="Tab_OrgConnection" xml:space="preserve"><value>Connessione</value></data>
+  <data name="Action_Rotate" xml:space="preserve"><value>Rinnova</value></data>
+  <data name="Column_Scope" xml:space="preserve"><value>Ambito</value></data>
+  <data name="Column_Hook" xml:space="preserve"><value>Hook</value></data>
+  <data name="Column_Detail" xml:space="preserve"><value>Dettaglio</value></data>
+  <data name="ForgeConnectionStatus_Active" xml:space="preserve"><value>Attiva</value></data>
+  <data name="ForgeConnectionStatus_Expiring" xml:space="preserve"><value>In scadenza</value></data>
+  <data name="ForgeConnectionStatus_Failing" xml:space="preserve"><value>In errore</value></data>
+  <data name="ForgeConnectionStatus_Suspended" xml:space="preserve"><value>Sospesa</value></data>
+  <data name="ForgeConnectionStatusHelp_Active" xml:space="preserve"><value>L’ultima verifica è riuscita e la scadenza, quando la forgia ne fornisce una, non è vicina.</value></data>
+  <data name="ForgeConnectionStatusHelp_Expiring" xml:space="preserve"><value>La verifica riesce, ma la credenziale scade presto.</value></data>
+  <data name="ForgeConnectionStatusHelp_Failing" xml:space="preserve"><value>La forgia rifiuta la credenziale, la credenziale raggiunge un altro account o la forgia non è raggiungibile. Mai sospesa automaticamente: la prossima verifica riuscita la rende di nuovo Attiva.</value></data>
+  <data name="ForgeConnectionStatusHelp_Suspended" xml:space="preserve"><value>Nulla passa più dalla connessione: nessuna verifica, nessuna sincronizzazione, nessuna consegna di webhook.</value></data>
+  <data name="ForgeConnectionKind_AzureDevOpsEntraApplication" xml:space="preserve"><value>Applicazione Entra dell’istanza</value></data>
+  <data name="ForgeHookState_Active" xml:space="preserve"><value>Attivo</value></data>
+  <data name="ForgeHookState_Disabled" xml:space="preserve"><value>Disattivato</value></data>
+  <data name="ForgeHookState_Missing" xml:space="preserve"><value>Mancante</value></data>
+  <data name="ForgeHookState_Forbidden" xml:space="preserve"><value>Vietato</value></data>
+  <data name="ForgeHookStateHelp_Active" xml:space="preserve"><value>L’hook esiste e consegna sulla rotta della connessione.</value></data>
+  <data name="ForgeHookStateHelp_Disabled" xml:space="preserve"><value>L’hook esiste, ma la forgia lo ha disattivato, di solito dopo consegne non riuscite.</value></data>
+  <data name="ForgeHookStateHelp_Missing" xml:space="preserve"><value>Nessun hook ancora: la prossima verifica degli hook lo crea.</value></data>
+  <data name="ForgeHookStateHelp_Forbidden" xml:space="preserve"><value>La forgia lo ha rifiutato: concedi alla credenziale della connessione il diritto di vedere e modificare gli hook di questo ambito. La sincronizzazione non fallisce.</value></data>
+  <data name="ForgeHookScopeKind_Connection" xml:space="preserve"><value>Account</value></data>
+  <data name="ForgeHookScopeKind_Project" xml:space="preserve"><value>Progetto</value></data>
+  <data name="ForgeHookScopeKind_Repository" xml:space="preserve"><value>Repository</value></data>
+  <data name="OrganizationConnection_Title" xml:space="preserve"><value>Connessione dell’organizzazione</value></data>
+  <data name="OrganizationConnection_Subtitle" xml:space="preserve"><value>L’account di questa organizzazione sulla sua forgia, i suoi segreti e i suoi hook. Nessun valore segreto viene mai mostrato.</value></data>
+  <data name="OrganizationConnection_Denied" xml:space="preserve"><value>Solo gli amministratori di questa organizzazione possono vederne la connessione.</value></data>
+  <data name="OrganizationConnection_Sync" xml:space="preserve"><value>Sincronizza con {0}</value></data>
+  <data name="OrganizationConnection_ExpiringTitle" xml:space="preserve"><value>La credenziale scade presto</value></data>
+  <data name="OrganizationConnection_ExpiringText" xml:space="preserve"><value>Scadenza il {0}: {1}. Rinnova la credenziale prima di quella data: non appena la forgia accetta la nuova, la connessione torna Attiva. Dopo la scadenza, la verifica fallisce e la connessione passa In errore.</value></data>
+  <data name="OrganizationConnection_DaysLeft" xml:space="preserve"><value>{0} giorni rimanenti</value></data>
+  <data name="OrganizationConnection_FailingTitle" xml:space="preserve"><value>L’ultima verifica non è riuscita</value></data>
+  <data name="OrganizationConnection_FailingText" xml:space="preserve"><value>La forgia rifiuta la credenziale dell’istanza, la credenziale raggiunge un altro account o la forgia non è raggiungibile. La prossima verifica giornaliera rende la connessione di nuovo Attiva non appena l’accesso torna.</value></data>
+  <data name="OrganizationConnection_RecordedCheck" xml:space="preserve"><value>Messaggio registrato (come restituito dalla verifica):</value></data>
+  <data name="OrganizationConnection_SuspendedTitle" xml:space="preserve"><value>Connessione sospesa</value></data>
+  <data name="OrganizationConnection_SuspendedText" xml:space="preserve"><value>Sospesa il {0}. Nessuna verifica, sincronizzazione o consegna di hook passa più da essa. Gli stati qui sotto sono gli ultimi noti.</value></data>
+  <data name="OrganizationConnection_Status" xml:space="preserve"><value>Stato</value></data>
+  <data name="OrganizationConnection_LastCheck" xml:space="preserve"><value>Ultima verifica</value></data>
+  <data name="OrganizationConnection_LastCheckFoot" xml:space="preserve"><value>Giornaliera, dall’istanza</value></data>
+  <data name="OrganizationConnection_Expiry" xml:space="preserve"><value>Scadenza</value></data>
+  <data name="OrganizationConnection_NoExpiry" xml:space="preserve"><value>Nessuna scadenza fornita dalla forgia</value></data>
+  <data name="OrganizationConnection_ActiveHooks" xml:space="preserve"><value>Hook attivi</value></data>
+  <data name="OrganizationConnection_EveryScopeDelivers" xml:space="preserve"><value>Tutti gli ambiti consegnano</value></data>
+  <data name="OrganizationConnection_HooksToLookAt" xml:space="preserve"><value>da esaminare</value></data>
+  <data name="OrganizationConnection_Details" xml:space="preserve"><value>Connessione</value></data>
+  <data name="OrganizationConnection_DetailsSub" xml:space="preserve"><value>Letta sulla forgia all’ammissione e a ogni verifica.</value></data>
+  <data name="OrganizationConnection_ForgeAccount" xml:space="preserve"><value>Organizzazione sulla forgia</value></data>
+  <data name="OrganizationConnection_AccountId" xml:space="preserve"><value>Identificativo dell’account</value></data>
+  <data name="OrganizationConnection_Tenant" xml:space="preserve"><value>Tenant Microsoft Entra</value></data>
+  <data name="OrganizationConnection_Credential" xml:space="preserve"><value>Credenziale</value></data>
+  <data name="OrganizationConnection_ServiceAccount" xml:space="preserve"><value>Entità servizio</value></data>
+  <data name="OrganizationConnection_ConnectedOn" xml:space="preserve"><value>Connessa il</value></data>
+  <data name="OrganizationConnection_ConnectionId" xml:space="preserve"><value>Identificativo della connessione</value></data>
+  <data name="OrganizationConnection_ReceiveAddress" xml:space="preserve"><value>Indirizzo di ricezione</value></data>
+  <data name="OrganizationConnection_ReceiveHelp" xml:space="preserve"><value>Gli hook consegnano qui. L’istanza li crea: niente da inserire sulla forgia. L’indirizzo non è un segreto; il segreto del webhook sì.</value></data>
+  <data name="OrganizationConnection_States" xml:space="preserve"><value>Stati della connessione</value></data>
+  <data name="OrganizationConnection_StatesSub" xml:space="preserve"><value>Cosa significa ogni stato e come appare.</value></data>
+  <data name="OrganizationConnection_Current" xml:space="preserve"><value>Attuale</value></data>
+  <data name="OrganizationConnection_Secrets" xml:space="preserve"><value>Segreti</value></data>
+  <data name="OrganizationConnection_SecretsSub" xml:space="preserve"><value>Cifrati nel database, mai mostrati, mai scritti in un log né nell’audit.</value></data>
+  <data name="OrganizationConnection_CredentialManaged" xml:space="preserve"><value>L’applicazione dell’istanza: il suo segreto o certificato è un’impostazione dell’istanza, rinnovata dall’amministratore dell’istanza. Niente da sostituire qui.</value></data>
+  <data name="OrganizationConnection_ManagedByInstance" xml:space="preserve"><value>Gestito dall’istanza</value></data>
+  <data name="OrganizationConnection_WebhookSecret" xml:space="preserve"><value>Segreto del webhook</value></data>
+  <data name="OrganizationConnection_WebhookSecretText" xml:space="preserve"><value>Generato dall’istanza e inviato da ogni hook. Dopo un rinnovo, il precedente resta accettato fino al rinnovo successivo: nessuna consegna va persa.</value></data>
+  <data name="OrganizationConnection_PreviousAccepted" xml:space="preserve"><value>Precedente accettato</value></data>
+  <data name="OrganizationConnection_NoRotation" xml:space="preserve"><value>Nessun rinnovo</value></data>
+  <data name="OrganizationConnection_RotateTitle" xml:space="preserve"><value>Rinnovare il segreto del webhook?</value></data>
+  <data name="OrganizationConnection_RotateText" xml:space="preserve"><value>L’istanza genera un nuovo segreto che nessuno inserisce né vede. Il segreto attuale diventa il precedente e resta accettato: nessuna consegna va persa mentre gli hook ricevono il nuovo al loro prossimo aggiornamento (verifica giornaliera degli hook).</value></data>
+  <data name="OrganizationConnection_RotateWarning" xml:space="preserve"><value>Un secondo rinnovo prima di quell’aggiornamento sostituisce il segreto precedente: le consegne che portano ancora il più vecchio sarebbero rifiutate.</value></data>
+  <data name="OrganizationConnection_Rotated" xml:space="preserve"><value>Segreto del webhook rinnovato</value></data>
+  <data name="OrganizationConnection_Hooks" xml:space="preserve"><value>Hook</value></data>
+  <data name="OrganizationConnection_HooksSub" xml:space="preserve"><value>Un hook per ambito, verificato ogni giorno. Un hook vietato o mancante non fa mai fallire la sincronizzazione.</value></data>
+  <data name="OrganizationConnection_NoHookTitle" xml:space="preserve"><value>Nessun hook per ora</value></data>
+  <data name="OrganizationConnection_NoHookText" xml:space="preserve"><value>L’hook di un repository viene creato appena è seguito; la verifica giornaliera degli hook crea gli altri.</value></data>
+  <data name="OrganizationConnection_RecordedMessage" xml:space="preserve"><value>Messaggio registrato:</value></data>
 </root>

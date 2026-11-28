@@ -38,6 +38,7 @@ public static class PageProbes
     PageProbe.NotAddressed("/error/{StatusCode:int}", "The error page the status code pages re-execute, the same for everyone."),
     PageProbe.NotAddressed("/", "The repositories the signed-in user reads, which name no organization in the address."),
     PageProbe.NotAddressed("/not-found", "The not-found page of the console, the same for everyone."),
+    PageProbe.Addressed("/orgs/{Forge}/{Login}/connection", "/orgs/azure-devops/{owner}/connection"),
     PageProbe.Addressed("/orgs/{Forge}/{Login}/repositories", "/orgs/github/{owner}/repositories"),
     PageProbe.Addressed("/orgs/{Forge}/{Login}/settings", "/orgs/github/{owner}/settings"),
     PageProbe.Addressed("/orgs/{Forge}/{Login}/upload-tokens", "/orgs/github/{owner}/upload-tokens"),
