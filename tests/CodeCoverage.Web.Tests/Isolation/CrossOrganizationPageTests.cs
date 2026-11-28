@@ -88,6 +88,25 @@ public sealed partial class CrossOrganizationPageTests(IsolationFixture fixture)
     markup.ShouldContain(TwoOrganizationWeb.SourceText);
   }
 
+  // The connection probe addresses a real connection: an administrator of the Azure DevOps organization sees it and
+  // its hook, so the probe of the user of the suite measures the gate and not the absence of the connection.
+  [Fact]
+  public async Task Render_ConnectionOfTheSecondOrganization_ShouldShowItToItsAdministrator()
+  {
+    var web = await fixture.WebAsync();
+    using var client = web.ClientOf(web.SecondUserId);
+    var address = $"/orgs/azure-devops/{TwoOrganizationWeb.SecondOwner}/connection";
+
+    using var response = await client.GetAsync(new Uri(address, UriKind.Relative), Ct);
+    var markup = await response.Content.ReadAsStringAsync(Ct);
+
+    response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    markup.ShouldNotContain("data-state=\"missing\"", Case.Insensitive);
+    markup.ShouldContain("data-panel=\"details\"");
+    markup.ShouldContain(TwoOrganizationWeb.SecondConnectionId);
+    markup.ShouldContain($"data-hook=\"{TwoOrganizationWeb.SecondHookProject}\"");
+  }
+
   public static TheoryData<string> Addressed()
   {
     var data = new TheoryData<string>();

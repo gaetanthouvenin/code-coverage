@@ -9,12 +9,16 @@ using Microsoft.Extensions.Localization;
 
 using CodeCoverage.Web.Components.Ui.Icons;
 using CodeCoverage.Web.Components.Ui.Models;
+using CodeCoverage.Web.Mapping;
 using CodeCoverage.Web.Resources;
 
 namespace CodeCoverage.Web.Components.Organizations;
 
 /// <summary>The sections of an organization, in pill tabs, for its administrators.</summary>
-/// <remarks>The order of the validated mockup: the repositories, the upload tokens, then the settings.</remarks>
+/// <remarks>
+///   The order of the validated mockup: the repositories, the upload tokens, the settings, then the connection, which only
+///   an organization of a forge with connections has: a GitHub organization is served by the installations of the App.
+/// </remarks>
 public partial class OrganizationTabs
 {
   #region Parameters
@@ -49,12 +53,19 @@ public partial class OrganizationTabs
   {
     var root = $"orgs/{Uri.EscapeDataString(Forge)}/{Uri.EscapeDataString(Login)}";
 
-    Items =
+    List<CcNavItem> items =
     [
       new CcNavItem($"{root}/repositories", L["Tab_OrgRepositories"], CcIconName.Repo),
       new CcNavItem($"{root}/upload-tokens", L["Tab_UploadTokens"], CcIconName.Key),
       new CcNavItem($"{root}/settings", L["Tab_OrgSettings"], CcIconName.Gear),
     ];
+
+    if (OrganizationsMapper.HasConnectionPage(Forge))
+    {
+      items.Add(new CcNavItem($"{root}/connection", L["Tab_OrgConnection"], CcIconName.Plug));
+    }
+
+    Items = items;
   }
 
   #endregion

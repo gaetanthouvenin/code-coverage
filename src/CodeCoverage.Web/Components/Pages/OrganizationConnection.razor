@@ -1,0 +1,289 @@
+@* ----------------------------------------------------------------------------------------------
+   <copyright file="OrganizationConnection.razor" company="Gaëtan Thouvenin">
+     Copyright (c) Gaëtan Thouvenin. All rights reserved.
+   </copyright>
+   ---------------------------------------------------------------------------------------------- *@
+
+@page "/orgs/{Forge}/{Login}/connection"
+@using CodeCoverage.Web.Mapping
+
+<PageTitle>@L["PageTitle_Format", L["OrganizationConnection_Title"]]</PageTitle>
+
+<CcPageContainer>
+  @if (State is PageState.Missing)
+  {
+    <RepositoryInaccessible />
+  }
+  else
+  {
+    <CcHeader Title="@L["OrganizationConnection_Title"]" Icon="CcIconName.Plug" Subtitle="@L["OrganizationConnection_Subtitle"]" Breadcrumb="Crumbs" HelpHref="@DocumentationLinks.AdmitAccount">
+      <Tabs><OrganizationTabs Forge="@Forge" Login="@Login" /></Tabs>
+      <Actions>
+        @if (Connection is { } shown)
+        {
+          <CcButton Variant="CcButtonVariant.PillAccent" Icon="CcIconName.Refresh" Disabled="@(_busy || shown.Status is OrganizationConnectionStatus.Suspended)" OnClick="SyncAsync" data-action="sync">
+            @L["OrganizationConnection_Sync", L[$"Forge_{shown.ForgeName}"]]
+          </CcButton>
+        }
+      </Actions>
+    </CcHeader>
+
+    @if (State is PageState.Loading)
+    {
+      <div class="cc-panel cc-status-page"><CcLoadingSpinner Label="@L["Loading"]" ShowLabel="true" /></div>
+    }
+    else if (State is PageState.Denied)
+    {
+      <div class="cc-panel cc-status-page" data-state="denied">
+        <CcEmptyState Title="@L["AccessDenied_Title"]" Icon="CcIconName.Shield">@L["OrganizationConnection_Denied"]</CcEmptyState>
+      </div>
+    }
+    else if (State is PageState.Failed)
+    {
+      <div class="cc-panel cc-status-page" data-state="failed">
+        <CcEmptyState Title="@L["Error_Title"]" Icon="CcIconName.Alert">
+          <Actions><CcButton Icon="CcIconName.Refresh" OnClick="LoadAsync">@L["Action_Retry"]</CcButton></Actions>
+        </CcEmptyState>
+      </div>
+    }
+    else if (Connection is { } connection)
+    {
+      @switch (connection.Status)
+      {
+        case OrganizationConnectionStatus.Expiring:
+          <div data-state="expiring">
+            <CcBanner Tone="CcTone.Warning" Title="@L["OrganizationConnection_ExpiringTitle"]">@L["OrganizationConnection_ExpiringText", DateOf(connection.ExpiresAt), DaysLeftOf(connection.ExpiresAt)]</CcBanner>
+          </div>
+          break;
+        case OrganizationConnectionStatus.Failing:
+          <div data-state="failing">
+            <CcBanner Tone="CcTone.Danger" Title="@L["OrganizationConnection_FailingTitle"]">
+              @L["OrganizationConnection_FailingText"]
+              @if (connection.LastError is { } error)
+              {
+                <div class="cc-dim cc-small" data-field="last-error">@L["OrganizationConnection_RecordedCheck"] <code>@error</code></div>
+              }
+            </CcBanner>
+          </div>
+          break;
+        case OrganizationConnectionStatus.Suspended:
+          <div data-state="suspended">
+            <CcBanner Tone="CcTone.Danger" Title="@L["OrganizationConnection_SuspendedTitle"]">@L["OrganizationConnection_SuspendedText", DateOf(connection.SuspendedAt)]</CcBanner>
+          </div>
+          break;
+      }
+
+      <div class="cc-grid cc-grid--4" data-panel="kpis">
+        <CcKpiCard Label="@L["OrganizationConnection_Status"]" Value="@L[$"ForgeConnectionStatus_{connection.Status}"]" Icon="CcIconName.Activity"
+                   IconStyle="@(connection.Status is OrganizationConnectionStatus.Active ? CcKpiIconStyle.Gradient : CcKpiIconStyle.Ink)">
+          <Footer><ConnectionStatusBadge Status="connection.Status" /></Footer>
+        </CcKpiCard>
+        <CcKpiCard Label="@L["OrganizationConnection_LastCheck"]" Value="@(connection.LastCheckedAt is { } checkedAt ? AgeOf(checkedAt) : DisplayFormatter.Dash)" Icon="CcIconName.Clock">
+          <Footer>@L["OrganizationConnection_LastCheckFoot"]</Footer>
+        </CcKpiCard>
+        <CcKpiCard Label="@L["OrganizationConnection_Expiry"]" Value="@DateOf(connection.ExpiresAt)" Icon="CcIconName.Tag">
+          <Footer>
+            @if (connection.ExpiresAt is not null)
+            {
+              <b>@DaysLeftOf(connection.ExpiresAt)</b>
+            }
+            else
+            {
+              @L["OrganizationConnection_NoExpiry"]
+            }
+          </Footer>
+        </CcKpiCard>
+        <CcKpiCard Label="@L["OrganizationConnection_ActiveHooks"]" Value="@($"{connection.ActiveHooks} / {connection.Hooks.Count}")" Icon="CcIconName.Bell">
+          <Footer>
+            @if (connection.ActiveHooks == connection.Hooks.Count)
+            {
+              @L["OrganizationConnection_EveryScopeDelivers"]
+            }
+            else
+            {
+              <b>@(connection.Hooks.Count - connection.ActiveHooks)</b> @L["OrganizationConnection_HooksToLookAt"]
+            }
+          </Footer>
+        </CcKpiCard>
+      </div>
+
+      <div class="cc-grid cc-grid--main">
+        <section class="cc-panel" data-panel="details">
+          <div class="cc-panel__head">
+            <div>
+              <h2 class="cc-panel__title">@L["OrganizationConnection_Details"]</h2>
+              <div class="cc-panel__sub">@L["OrganizationConnection_DetailsSub"]</div>
+            </div>
+          </div>
+          <div class="cc-panel__body">
+            <dl class="cc-kv">
+              <dt>@L["Column_Forge"]</dt>
+              <dd>@L[$"Forge_{connection.ForgeName}"]</dd>
+              <dt>@L["OrganizationConnection_ForgeAccount"]</dt>
+              <dd><strong>@Login</strong> <span class="cc-dim cc-small cc-mono">@connection.BaseAddress</span></dd>
+              <dt>@L["OrganizationConnection_AccountId"]</dt>
+              <dd><code>@connection.ExternalAccountId</code></dd>
+              @if (connection.TenantId is { } tenant)
+              {
+                <dt>@L["OrganizationConnection_Tenant"]</dt>
+                <dd><code>@tenant</code></dd>
+              }
+              <dt>@L["OrganizationConnection_Credential"]</dt>
+              <dd>@L[$"ForgeConnectionKind_{connection.KindName}"]</dd>
+              @if (connection.ServiceAccountExternalId is { } serviceAccount)
+              {
+                <dt>@L["OrganizationConnection_ServiceAccount"]</dt>
+                <dd><code>@serviceAccount</code></dd>
+              }
+              <dt>@L["OrganizationConnection_ConnectedOn"]</dt>
+              <dd>@DateOf(connection.ConnectedAt)</dd>
+              <dt>@L["OrganizationConnection_ConnectionId"]</dt>
+              <dd><code>@connection.Id</code></dd>
+            </dl>
+            @if (ReceiveAddressOf(connection) is { } address)
+            {
+              <div class="cc-stack" data-field="receive-address">
+                <CopyBlock Text="@address" Label="@L["OrganizationConnection_ReceiveAddress"]" />
+                <p class="cc-field__help">@L["OrganizationConnection_ReceiveHelp"]</p>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="cc-panel" data-panel="states">
+          <div class="cc-panel__head">
+            <div>
+              <h2 class="cc-panel__title">@L["OrganizationConnection_States"]</h2>
+              <div class="cc-panel__sub">@L["OrganizationConnection_StatesSub"]</div>
+            </div>
+          </div>
+          <div class="cc-list">
+            @foreach (var status in Enum.GetValues<OrganizationConnectionStatus>())
+            {
+              <div class="cc-list__row" data-status="@status">
+                <div class="cc-list__grow">
+                  <div class="cc-cluster">
+                    <ConnectionStatusBadge Status="status" />
+                    @if (status == connection.Status)
+                    {
+                      <span data-current><CcBadge Chip="true">@L["OrganizationConnection_Current"]</CcBadge></span>
+                    }
+                  </div>
+                  <div class="cc-muted cc-small">@L[$"ForgeConnectionStatusHelp_{status}"]</div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+
+      <section class="cc-panel" data-panel="secrets">
+        <div class="cc-panel__head">
+          <div>
+            <h2 class="cc-panel__title">@L["OrganizationConnection_Secrets"]</h2>
+            <div class="cc-panel__sub">@L["OrganizationConnection_SecretsSub"]</div>
+          </div>
+        </div>
+        <div class="cc-list">
+          <div class="cc-list__row" data-secret="credential">
+            <span class="cc-thumb"><CcIcon Name="CcIconName.Key" /></span>
+            <div class="cc-list__grow">
+              <strong>@L["OrganizationConnection_Credential"]</strong>
+              <div class="cc-muted cc-small">@L["OrganizationConnection_CredentialManaged"]</div>
+            </div>
+            <div class="cc-cluster"><CcBadge Chip="true">@L["OrganizationConnection_ManagedByInstance"]</CcBadge></div>
+          </div>
+          <div class="cc-list__row" data-secret="webhook">
+            <span class="cc-thumb"><CcIcon Name="CcIconName.Shield" /></span>
+            <div class="cc-list__grow">
+              <strong>@L["OrganizationConnection_WebhookSecret"]</strong>
+              <div class="cc-muted cc-small">@L["OrganizationConnection_WebhookSecretText"]</div>
+            </div>
+            <div class="cc-cluster">
+              <code>@SecretMask</code>
+              @if (connection.HasPreviousWebhookSecret)
+              {
+                <span data-previous><CcBadge Chip="true" Tone="CcTone.Info">@L["OrganizationConnection_PreviousAccepted"]</CcBadge></span>
+              }
+              else
+              {
+                <CcBadge Chip="true">@L["OrganizationConnection_NoRotation"]</CcBadge>
+              }
+              <CcButton Size="CcButtonSize.Small" Icon="CcIconName.Refresh" Disabled="_busy" OnClick="() => _rotating = true" data-action="rotate">@L["Action_Rotate"]</CcButton>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cc-panel" data-panel="hooks">
+        <div class="cc-panel__head">
+          <div>
+            <h2 class="cc-panel__title">@L["OrganizationConnection_Hooks"]</h2>
+            <div class="cc-panel__sub">@L["OrganizationConnection_HooksSub"]</div>
+          </div>
+          <div class="cc-panel__tools">
+            <CcBadge Chip="true" Tone="@(connection.ActiveHooks == connection.Hooks.Count ? CcTone.Success : CcTone.Warning)">@($"{connection.ActiveHooks} / {connection.Hooks.Count}")</CcBadge>
+          </div>
+        </div>
+        @if (connection.Hooks.Count == 0)
+        {
+          <div class="cc-panel__body" data-state="nohook">
+            <CcEmptyState Title="@L["OrganizationConnection_NoHookTitle"]" Icon="CcIconName.Bell">@L["OrganizationConnection_NoHookText"]</CcEmptyState>
+          </div>
+        }
+        else
+        {
+          <CcTable AriaLabel="@L["OrganizationConnection_Hooks"]">
+            <Head>
+              <th>@L["Column_Scope"]</th>
+              <th>@L["Column_Name"]</th>
+              <th>@L["Column_State"]</th>
+              <th>@L["Column_Hook"]</th>
+              <th>@L["OrganizationConnection_LastCheck"]</th>
+              <th>@L["Column_Detail"]</th>
+            </Head>
+            <ChildContent>
+              @foreach (var hook in connection.Hooks)
+              {
+                <tr @key="hook.ScopeKindName + hook.ScopeExternalId" data-hook="@hook.ScopeExternalId" data-hook-state="@hook.State">
+                  <td class="cc-nowrap"><CcBadge>@L[$"ForgeHookScopeKind_{hook.ScopeKindName}"]</CcBadge></td>
+                  <td><strong>@hook.ScopeExternalId</strong></td>
+                  <td class="cc-nowrap"><HookStateBadge State="hook.State" /></td>
+                  <td>
+                    @if (hook.ExternalId is { } externalId)
+                    {
+                      <code>@externalId</code>
+                    }
+                    else
+                    {
+                      <span class="cc-dim">@DisplayFormatter.Dash</span>
+                    }
+                  </td>
+                  <td class="cc-muted cc-nowrap">@AgeOf(hook.LastCheckedAt)</td>
+                  <td>
+                    <div class="cc-muted cc-small">@L[$"ForgeHookStateHelp_{hook.State}"]</div>
+                    @if (hook.LastError is { } hookError)
+                    {
+                      <div class="cc-dim cc-small" data-field="hook-error">@L["OrganizationConnection_RecordedMessage"] <code>@hookError</code></div>
+                    }
+                  </td>
+                </tr>
+              }
+            </ChildContent>
+          </CcTable>
+        }
+      </section>
+
+      <CcDialog Open="_rotating" Title="@L["OrganizationConnection_RotateTitle"]" OnClose="() => _rotating = false">
+        <ChildContent>
+          <p class="cc-muted">@L["OrganizationConnection_RotateText"]</p>
+          <CcBanner Tone="CcTone.Warning">@L["OrganizationConnection_RotateWarning"]</CcBanner>
+        </ChildContent>
+        <Actions>
+          <CcButton OnClick="() => _rotating = false">@L["Action_Cancel"]</CcButton>
+          <CcButton Variant="CcButtonVariant.Primary" Disabled="_busy" OnClick="RotateAsync" data-action="confirm-rotate">@L["Action_Rotate"]</CcButton>
+        </Actions>
+      </CcDialog>
+    }
+  }
+</CcPageContainer>

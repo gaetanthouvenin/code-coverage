@@ -137,4 +137,7 @@ public enum CcIconName
 
   /// <summary>The icon of the light theme.</summary>
   Sun,
+
+  /// <summary>The icon of a connection to a forge: a plug.</summary>
+  Plug,
 }

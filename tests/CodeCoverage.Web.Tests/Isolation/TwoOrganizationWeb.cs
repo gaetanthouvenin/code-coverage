@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using CodeCoverage.Domain.Commits;
 using CodeCoverage.Domain.Comparisons;
+using CodeCoverage.Domain.Connections;
 using CodeCoverage.Domain.Contracts.Commits;
 using CodeCoverage.Domain.Contracts.Forges;
 using CodeCoverage.Domain.Coverage;
@@ -50,11 +51,19 @@ public sealed class TwoOrganizationWeb : IAsyncLifetime
   /// <summary>The file of the finalized report of <see cref="SecondSha" />, which the source probe addresses.</summary>
   public const string SecondFile = "src/App.cs";
 
+  /// <summary>The connection of the Azure DevOps organization of the login <see cref="SecondOwner" />, which the connection probe addresses.</summary>
+  public const string SecondConnectionId = "second-org-connection";
+
+  /// <summary>The project of the hook of <see cref="SecondConnectionId" />.</summary>
+  public const string SecondHookProject = "second-project";
+
   /// <summary>The text the forge gives for every source in the suite.</summary>
   public const string SourceText = "class App { }";
 
   /// <summary>The commit the head of the second organization was compared to.</summary>
   public static readonly GitSha SecondBaseSha = GitSha.Parse("a" + new string('1', GitSha.Length - 1));
+
+  private const string SecondAzureAccountId = "8c5b2d1e-0000-4000-8000-000000000002";
 
   private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
 
@@ -78,7 +87,10 @@ public sealed class TwoOrganizationWeb : IAsyncLifetime
   /// <summary>The identifier of the signed-in user of the suite.</summary>
   public long UserId { get; private set; }
 
-  /// <summary>The identifier of a user who administers the repository of the second organization, and only it.</summary>
+  /// <summary>
+  ///   The identifier of a user who administers the repository of the second organization and the Azure DevOps
+  ///   organization of the same login, and nothing else.
+  /// </summary>
   public long SecondUserId { get; private set; }
 
   private IsolationWebFactory Factory => _factory ?? throw new InvalidOperationException("The host is not started.");
@@ -126,14 +138,18 @@ public sealed class TwoOrganizationWeb : IAsyncLifetime
   {
     long firstId;
     long secondId;
+    long azureId;
 
     await using (var scope = Factory.Services.CreateAsyncScope())
     {
       var services = scope.ServiceProvider;
       var directory = services.GetRequiredService<IOrganizationDirectory>();
 
-      firstId = (await AdmitAsync(directory, "1001", FirstOwner, cancellationToken)).Id;
-      secondId = (await AdmitAsync(directory, "2002", SecondOwner, cancellationToken)).Id;
+      firstId = (await AdmitAsync(directory, Forge.GitHub, "1001", FirstOwner, cancellationToken)).Id;
+      secondId = (await AdmitAsync(directory, Forge.GitHub, "2002", SecondOwner, cancellationToken)).Id;
+
+      // The same login on Azure DevOps: the organization the connection probe addresses, served by a real connection.
+      azureId = (await AdmitAsync(directory, Forge.AzureDevOps, SecondAzureAccountId, SecondOwner, cancellationToken)).Id;
 
       var users = services.GetRequiredService<IUserRepository>();
       var user = AppUser.Create(Forge.GitHub, "583231", TestAuthenticationHandler.Login, null);
@@ -143,6 +159,15 @@ public sealed class TwoOrganizationWeb : IAsyncLifetime
       var second = AppUser.Create(Forge.GitHub, "684342", "second-admin", null);
       await users.TryAddAsync(second, cancellationToken);
       SecondUserId = (await users.FindByExternalIdAsync(Forge.GitHub, "684342", cancellationToken) ?? second).Id;
+
+      // The second user administers the Azure DevOps organization; the user of the suite takes no part in it.
+      var memberships = services.GetRequiredService<IOrganizationMembershipRepository>();
+      await memberships.ReplaceAsync(SecondUserId, new Dictionary<long, OrganizationRole> { [azureId] = OrganizationRole.Admin }, Now, cancellationToken);
+    }
+
+    await using (var scope = Factory.Services.CreateAsyncScope())
+    {
+      await SeedConnectionAsync(scope.ServiceProvider, azureId, cancellationToken);
     }
 
     await using (var scope = Factory.Services.CreateAsyncScope())
@@ -156,12 +181,50 @@ public sealed class TwoOrganizationWeb : IAsyncLifetime
     }
   }
 
-  private static async Task<Organization> AdmitAsync(IOrganizationDirectory directory, string accountId, string login, CancellationToken cancellationToken)
+  private static async Task<Organization> AdmitAsync(
+    IOrganizationDirectory directory,
+    Forge forge,
+    string accountId,
+    string login,
+    CancellationToken cancellationToken)
   {
-    await directory.UpsertFromForgeAsync(Forge.GitHub, accountId, login, OrganizationAccountType.Organization, cancellationToken);
+    await directory.UpsertFromForgeAsync(forge, accountId, login, OrganizationAccountType.Organization, cancellationToken);
 
-    return await directory.ChangeAsync(Forge.GitHub, accountId, organization => organization.Admit("isolation", Now), cancellationToken)
+    return await directory.ChangeAsync(forge, accountId, organization => organization.Admit("isolation", Now), cancellationToken)
            ?? throw new InvalidOperationException($"The organization '{login}' was not admitted.");
+  }
+
+  // The connection of the Azure DevOps organization and one active hook: a probe addressed to it reaches the gate
+  // with a connection that exists, so the refusal it receives is the gate's and not the absence of the row.
+  private static async Task SeedConnectionAsync(IServiceProvider services, long organizationId, CancellationToken cancellationToken)
+  {
+    var entered = await services.GetRequiredService<IOrganizationScope>().TryEnterAsync(Forge.AzureDevOps, SecondOwner, cancellationToken);
+
+    if (!entered)
+    {
+      throw new InvalidOperationException($"The Azure DevOps organization '{SecondOwner}' could not be entered.");
+    }
+
+    var protector = services.GetRequiredService<ISecretProtector>();
+    var connection = ForgeConnection.Create(
+      SecondConnectionId,
+      organizationId,
+      Forge.AzureDevOps,
+      ForgeConnectionKind.AzureDevOpsEntraApplication,
+      SecondAzureAccountId,
+      new Uri($"https://dev.azure.com/{SecondOwner}/"),
+      Guid.Parse("11111111-2222-3333-4444-555555555555"),
+      "service-account-2",
+      protector.Protect("credential-2"),
+      protector.Protect("webhook-secret-2"),
+      null,
+      Now);
+
+    await services.GetRequiredService<IForgeConnectionRepository>().AddAsync(connection, cancellationToken);
+
+    var hook = ForgeHook.Create(SecondConnectionId, ForgeHookScopeKind.Project, SecondHookProject, Now);
+    hook.MarkActive("subscription-2", Now);
+    await services.GetRequiredService<IForgeHookRepository>().UpsertAsync(hook, cancellationToken);
   }
 
   // The user reads the repository of its own organization only: the access row the forge mirrors says so.
